@@ -4,14 +4,34 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OnlineTest | Assessment Platform</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--navy:#14233b;--blue:#315efb;--bg:#f4f6fb;--ink:#172033;--muted:#748096;--line:#e6eaf1;--white:#fff;--green:#16865b}
 *{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,system-ui,Arial;color:var(--ink);background:var(--bg)}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;font-weight:650}.primary{background:var(--blue);color:white}.secondary{background:#eef2ff;color:#294bd1}.danger{background:#fff0f0;color:#c43d3d}.shell{display:flex;min-height:100vh}.side{width:245px;background:var(--navy);color:#dbe4f5;padding:25px 16px;flex-shrink:0}.brand{font-size:22px;font-weight:800;color:#fff;padding:5px 12px 30px}.brand span{color:#83a0ff}.navlabel{font-size:11px;color:#91a0ba;letter-spacing:1.2px;padding:12px}.nav button{display:block;width:100%;text-align:left;background:transparent;color:#c7d2e6;margin:3px 0;padding:12px}.nav button.active,.nav button:hover{background:#263958;color:white}.main{flex:1;min-width:0}.top{height:72px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px}.top small{color:var(--muted)}.avatar{background:#e9edff;color:#294bd1;border-radius:50%;padding:9px 12px;font-weight:800}.content{padding:30px;max-width:1400px;margin:auto}.heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}.heading h1{margin:0;font-size:26px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}.metric{font-size:28px;font-weight:800;margin:6px 0}.metric-label{color:var(--muted);font-size:13px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:13px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}.pill{font-size:12px;background:#eaf8f1;color:#16865b;border-radius:20px;padding:4px 9px}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0;flex:1;min-width:180px}.field label{font-size:13px;font-weight:650}.field input,.field select,.field textarea{border:1px solid #dce2ec;border-radius:8px;padding:11px;background:white;width:100%}.field textarea{min-height:75px;resize:vertical}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.hidden{display:none!important}.notice{padding:12px 14px;background:#fff8e8;border:1px solid #f5e3b7;border-radius:9px;color:#765718;font-size:13px}.question{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}.option{display:block;padding:8px;color:#46536a}.option input{margin-right:8px}.empty{text-align:center;padding:30px;color:var(--muted)}.testbox{max-width:850px;margin:30px auto}.testbox .card{padding:26px}.progress{height:7px;background:#edf0f6;border-radius:9px;overflow:hidden}.progress div{height:100%;background:var(--blue);width:0%}
 @media(max-width:850px){.side{width:190px}.grid{grid-template-columns:repeat(2,1fr)}.content{padding:20px}.top{padding:0 20px}}
 @media(max-width:600px){.shell{display:block}.side{width:100%;padding:12px}.brand{padding:5px 10px 12px}.nav{display:flex;overflow:auto}.navlabel{display:none}.nav button{white-space:nowrap;width:auto;margin:0 3px;padding:9px}.top{height:58px}.grid{grid-template-columns:1fr 1fr}.content{padding:15px}.heading{align-items:flex-start;flex-direction:column}.formgrid{grid-template-columns:1fr}}
+
+.authscreen{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#101f36,#263f69)}
+.authcard{width:min(100%,430px);background:#fff;border-radius:18px;padding:30px;box-shadow:0 24px 70px #0004}
+.authcard h1{margin:0 0 5px}.authcard .field{min-width:0}.authmsg{font-size:13px;margin-top:12px;color:#b33}.authswitch{margin-top:16px;text-align:center;font-size:13px;color:#667}
+#learnerPortal{min-height:100vh;background:var(--bg);padding:28px}
+@media(max-width:600px){.authcard{padding:22px}}
 </style></head>
 <body>
-<div class="shell" id="app">
+
+<div id="authScreen" class="authscreen"><div class="authcard">
+ <div class="brand" style="background:#14233b;border-radius:10px;padding:13px;margin-bottom:22px">Online<span>Test</span></div>
+ <h1 id="authTitle">Welcome back</h1><div class="muted" id="authSubtitle">Sign in to continue to your assessment workspace.</div>
+ <div id="signupNameWrap" class="field hidden"><label>Full name</label><input id="authName" autocomplete="name" placeholder="Your full name"></div>
+ <div class="field"><label>Email address</label><input id="authEmail" type="email" autocomplete="username" placeholder="you@example.com"></div>
+ <div class="field"><label>Password</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="Enter password"></div>
+ <button class="primary" id="authSubmit" style="width:100%;margin-top:8px" onclick="submitAuth()">Sign in</button>
+ <div class="authmsg" id="authMessage" role="status"></div>
+ <div class="authswitch"><span id="authSwitchText">New to OnlineTest?</span> <button class="secondary" id="authSwitch" onclick="toggleAuthMode()">Create account</button></div>
+</div></div>
+<div id="learnerPortal" class="hidden"><div class="row between"><div><div class="brand" style="color:#14233b;padding:0">Online<span>Test</span></div><h1>Learner portal</h1><p class="muted">You're signed in. Your assigned assessments will appear here.</p></div><button class="secondary" onclick="signOut()">Sign out</button></div>
+<div class="card"><h3>Welcome to OnlineTest</h3><p class="muted">Your account is active. Test assignment and attempt history will be enabled when the shared test workflow is connected.</p></div></div>
+<div class="shell hidden" id="app">
 <aside class="side"><div class="brand">Online<span>Test</span></div><div class="navlabel">WORKSPACE</div><nav class="nav">
 <button class="active" data-page="dashboard">▦ &nbsp; Dashboard</button><button data-page="questions">▤ &nbsp; Question Bank</button><button data-page="tests">☷ &nbsp; Tests</button><button data-page="results">▥ &nbsp; Results</button>
 </nav><div class="navlabel">QUICK ACCESS</div><nav class="nav"><button data-page="take">▶ &nbsp; Preview Test</button></nav></aside>
@@ -30,6 +50,52 @@
 <section id="take" class="page hidden"><div class="testbox"><div class="card"><div class="heading"><div><h1>Test preview</h1><div class="muted">See the assessment from a learner's perspective.</div></div><span class="pill">Preview mode</span></div><div class="field"><label>Select test</label><select id="previewTest"></select></div><div class="field"><label>Learner name</label><input id="learnerName" placeholder="Enter learner name"></div><button class="primary" onclick="startTest()">Start test</button><div id="examArea" class="hidden"></div></div></div></section>
 </div></main></div>
 <script>
+
+const SUPABASE_URL = "https://qlwfnauhjecvxliudkfq.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_lKGfZaLt9uSl2YanjItwuQ_f7ppUIlH";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let authMode = "login";
+function toggleAuthMode(){
+ authMode=authMode==="login"?"signup":"login";
+ document.getElementById("authTitle").textContent=authMode==="login"?"Welcome back":"Create your account";
+ document.getElementById("authSubtitle").textContent=authMode==="login"?"Sign in to continue to your assessment workspace.":"Register with your email to access OnlineTest.";
+ document.getElementById("signupNameWrap").classList.toggle("hidden",authMode!=="signup");
+ document.getElementById("authSubmit").textContent=authMode==="login"?"Sign in":"Create account";
+ document.getElementById("authSwitchText").textContent=authMode==="login"?"New to OnlineTest?":"Already registered?";
+ document.getElementById("authSwitch").textContent=authMode==="login"?"Create account":"Sign in";
+ document.getElementById("authMessage").textContent="";
+}
+async function submitAuth(){
+ const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value,name=document.getElementById("authName").value.trim(),msg=document.getElementById("authMessage"),btn=document.getElementById("authSubmit");
+ if(!email||!password||(authMode==="signup"&&!name)){msg.textContent="Please complete all required fields.";return}
+ btn.disabled=true;btn.textContent="Please wait…";msg.textContent="";
+ try{
+  let result;
+  if(authMode==="signup") result=await sb.auth.signUp({email,password,options:{data:{full_name:name}}});
+  else result=await sb.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(authMode==="signup"&&!result.data.session){msg.style.color="#16865b";msg.textContent="Account created. Check your email to confirm your address, then sign in.";return}
+  await routeUser(result.data.user);
+ }catch(e){msg.style.color="#b33";msg.textContent=e.message||"Authentication failed."}
+ finally{btn.disabled=false;btn.textContent=authMode==="login"?"Sign in":"Create account"}
+}
+async function routeUser(user){
+ if(!user){document.getElementById("authScreen").classList.remove("hidden");document.getElementById("app").classList.add("hidden");document.getElementById("learnerPortal").classList.add("hidden");return}
+ const {data:profile,error}=await sb.from("profiles").select("full_name,role").eq("id",user.id).maybeSingle();
+ if(error){document.getElementById("authMessage").textContent="Signed in, but profile could not be loaded: "+error.message;return}
+ document.getElementById("authScreen").classList.add("hidden");
+ if(profile?.role==="admin"||profile?.role==="faculty"){
+  document.getElementById("learnerPortal").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.querySelector(".top .muted").textContent=(profile.full_name||user.email)+" · "+profile.role;
+ }else{
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("learnerPortal").classList.remove("hidden");
+ }
+}
+async function signOut(){await sb.auth.signOut();routeUser(null)}
+sb.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"||event==="INITIAL_SESSION")setTimeout(()=>routeUser(session?.user||null),0);if(event==="SIGNED_OUT")routeUser(null)});
+
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let questions=read('ot_questions',[]),tests=read('ot_tests',[]),results=read('ot_results',[]),activeTest=null,answers={};
 function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(p).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));document.getElementById('topTitle').textContent=({dashboard:'Dashboard',questions:'Question Bank',tests:'Tests',results:'Results',take:'Test Preview'})[p];render()}
