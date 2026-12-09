@@ -116,6 +116,25 @@ create policy "learner log own proctor events" on public.proctor_events for inse
   exists(select 1 from public.attempts a where a.id = attempt_id and a.learner_id = auth.uid())
 );
 
+
+-- Automatically create a learner profile for each new Auth account.
+create or replace function public.handle_new_user()
+returns trigger language plpgsql security definer set search_path = public
+as $
+begin
+  insert into public.profiles (id, full_name, role)
+  values (new.id, coalesce(new.raw_user_meta_data->>'full_name',''), 'learner')
+  on conflict (id) do nothing;
+  return new;
+end;
+$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+after insert on auth.users
+for each row execute procedure public.handle_new_user();
+
+
 -- Bootstrap an administrator after signing up:
 -- update public.profiles set role = 'admin' where id = 'AUTH_USER_UUID';
 -- Never expose a Supabase service_role key in browser code.
