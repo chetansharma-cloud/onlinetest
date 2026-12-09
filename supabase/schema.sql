@@ -138,3 +138,7 @@ for each row execute procedure public.handle_new_user();
 -- Bootstrap an administrator after signing up:
 -- update public.profiles set role = 'admin' where id = 'AUTH_USER_UUID';
 -- Never expose a Supabase service_role key in browser code.
+
+-- Explicit table privileges for the authenticated Question Bank UI.
+-- Row Level Security policies above still restrict which rows staff can access.
+grant select, insert, update, delete on public.questions to authenticated;
